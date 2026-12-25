@@ -1,6 +1,7 @@
 # Build output
 target/
 out/
+node_modules/
 *.class
 
 # IDE

@@ -1,0 +1,35 @@
+name: 讨论零售规则或提出需求
+description: 用一笔可复算的虚构订单，说明业务约定和期望结果。
+title: "[规则] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        内容对所有人公开。请用虚构数据，不要提交真实订单、会员、联系方式、支付或合同资料。
+        商业版授权和项目交付请走 [项目咨询](https://github.com/toojol/shishu-saas-open#contact)。
+  - type: dropdown
+    id: area
+    attributes:
+      label: 业务场景
+      options:
+        - 促销与收银
+        - 联营结算
+        - 日结与毛利
+        - 条码与电子秤
+        - 其他
+    validations:
+      required: true
+  - type: textarea
+    id: inputs
+    attributes:
+      label: 最小案例与规则
+      placeholder: "A 商品 8 元 × 2，B 商品 6 元 × 1。跨商品每两件一组，按单价降序，第二件 1 元。"
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 你期望的结果与疑问
+      placeholder: "我理解应收 8 + 1 + 6 = 15 元。若限定同款商品才能凑单，规则应如何配置？"
+    validations:
+      required: true

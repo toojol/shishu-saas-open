@@ -33,6 +33,26 @@
                 <version>${project.version}</version>
             </dependency>
             <dependency>
+                <groupId>com.shishu.open</groupId>
+                <artifactId>saas-promo</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.shishu.open</groupId>
+                <artifactId>saas-consign</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.shishu.open</groupId>
+                <artifactId>saas-finance</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.shishu.open</groupId>
+                <artifactId>saas-device</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
                 <groupId>org.junit</groupId>
                 <artifactId>junit-bom</artifactId>
                 <version>${junit.version}</version>

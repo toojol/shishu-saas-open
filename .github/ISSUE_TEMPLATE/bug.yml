@@ -1,0 +1,30 @@
+name: 报告程序错误
+description: 反馈开源 Java 模块或离线实验室中可以复现的问题。
+title: "[错误] "
+body:
+  - type: markdown
+    attributes:
+      value: 请先脱敏。不要粘贴真实业务数据、账号、密钥、支付信息或完整生产日志。
+  - type: input
+    id: environment
+    attributes:
+      label: 版本和运行环境
+      placeholder: "分支或版本、操作系统、浏览器或 JDK 版本"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤或最小示例
+      description: 网页请说明初始购物车、活动和点击顺序；Java 请提供简短调用代码。
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: 实际结果与期望结果
+      placeholder: |
+        实际：
+        期望：
+    validations:
+      required: true

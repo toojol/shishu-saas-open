@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="离线模拟收银、自定义促销，逐笔核对部分退款与分摊尾差。复制 Java 算例，分享可复现的订单。" />
+    <title>市枢零售实验室 · Shishu Retail Lab</title>
+    <link rel="icon" href="shishu.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="studio.css" />
+    <script defer src="cases.js"></script>
+    <script defer src="app.js"></script>
+    <script defer src="pricing.js"></script>
+    <script defer src="studio.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <strong class="brand">
+          <img src="shishu.svg" alt="" width="34" height="34">市枢
+        </strong>
+        <span class="label">零售实验室</span>
+        <nav id="labs" aria-label="零售实验室">
+          <a href="#pos" aria-current="page">收银体验</a>
+          <a href="#promo">自定义促销</a>
+          <a href="#refund">退款分摊</a>
+          <button id="share" aria-haspopup="dialog">分享算例</button>
+        </nav>
+        <nav aria-label="项目">
+          <a href="https://github.com/toojol/shishu-saas-open" target="_blank" rel="noopener">GitHub ↗</a>
+          <button id="show-product" aria-haspopup="dialog">商业产品</button>
+          <button id="contact" aria-haspopup="dialog">项目咨询</button>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap" id="checkout-page">
+      <div class="intro">
+        <div>
+          <h1>第二件优惠，先扫哪件？</h1>
+          <p>换个扫码顺序，或再加一件，看看哪些商品参与了折扣。</p>
+        </div>
+        <button id="reset">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 11a8.5 8.5 0 1 1 2 7M4 4v7h7"/>
+          </svg> 重置样例
+        </button>
+      </div>
+      <noscript>请启用 JavaScript，以切换收银与促销算例。</noscript>
+      <div class="desk">
+        <div class="bench">
+          <section aria-label="选择商品" class="products">
+            <button class="product" data-add="0" aria-label="加一罐青柚气泡水">
+              <img src="drink.svg" alt="" width="220" height="180"/>
+              <span><strong>青柚气泡水</strong><small>330 mL / 罐</small></span>
+              <b>¥8.00</b><i aria-hidden="true">+</i>
+            </button>
+            <button class="product" data-add="1" aria-label="加一袋海盐苏打饼">
+              <img src="biscuit.svg" alt="" width="220" height="180"/>
+              <span><strong>海盐苏打饼</strong><small>100 g / 袋</small></span>
+              <b>¥6.00</b><i aria-hidden="true">+</i>
+            </button>
+          </section>
+          <section class="lab">
+            <div class="line">
+              <h2>促销试算</h2>
+              <span class="muted">同一购物车 · 三种应收</span>
+            </div>
+            <div class="offers" role="group" aria-label="切换活动">
+              <button data-mode="regular">不参加活动<b></b></button>
+              <button data-mode="half">第二件半价<b></b></button>
+              <button data-mode="fixed">第二件 1 元<b></b></button>
+            </div>
+            <p class="explain" id="rule"></p>
+            <ol id="units" aria-label="从高价到低价的单件计价"></ol>
+            <div class="links">
+              <button id="show-java" aria-haspopup="dialog">本单 Java 示例</button>
+              <a href="https://github.com/toojol/shishu-saas-open/blob/main/java/saas-promo/src/main/java/com/shishu/open/promo/DealMath.java#L344-L389" target="_blank" rel="noopener">促销算法 ↗</a>
+              <a href="https://github.com/toojol/shishu-saas-open/blob/main/java/saas-promo/src/test/java/com/shishu/open/promo/DealMathTest.java#L53-L73" target="_blank" rel="noopener">对应测试 ↗</a>
+            </div>
+          </section>
+        </div>
+        <section class="cart" aria-label="收银台">
+          <div class="line cart-title"><h2>本单明细 <span id="count"></span></h2><button id="clear">清空</button></div>
+          <div class="line scan">
+            <span id="order"></span>
+            <button id="reverse">⇄ 换个顺序</button>
+          </div>
+          <div id="rows"></div>
+          <p id="empty" hidden>还没有商品，点商品图就能加入。</p>
+          <div class="summary">
+            <div class="line">商品合计 <span id="original"></span></div>
+            <div class="line discount"><span id="offer-name"></span><span id="saved"></span></div>
+          </div>
+          <div class="pay">
+            <div class="line total">应收 <strong id="due"></strong></div>
+            <button class="primary" id="checkout">模拟结账 <span aria-hidden="true">→</span></button>
+          </div>
+          <p class="muted tip">每款限 3 件 · 不发起支付，不保存交易</p>
+        </section>
+      </div>
+      <p id="status" class="sr" role="status"></p>
+      <footer>Java 预计算 · 48 组离线样例　<a href="https://github.com/toojol/shishu-saas-open/issues/new?template=rule-question.yml" target="_blank" rel="noopener">提交规则问题 ↗</a></footer>
+    </main>
+    <main class="wrap" id="studio" hidden>
+      <div class="intro">
+        <div>
+          <h1 id="studio-title"></h1>
+          <p id="studio-lead"></p>
+        </div>
+        <button id="restore">重置样例</button>
+      </div>
+      <div class="desk">
+        <div class="bench">
+          <section class="sheet">
+            <div class="line">
+              <h2>原单商品</h2>
+              <button id="add-item">＋ 添加商品</button>
+            </div>
+            <div class="fields headings" aria-hidden="true">
+              <span>商品名称</span><span>单价（元）</span><span>件数</span><span class="promo-only">参加</span>
+            </div>
+            <div id="items"></div>
+            <div class="line gross"><span id="pieces"></span><strong id="gross"></strong></div>
+          </section>
+          <section class="sheet promo-only" id="conditions">
+            <h2>促销规则</h2>
+            <div id="kinds" role="group" aria-label="选择促销规则">
+              <button data-kind="fixed">第 N 件固定价</button>
+              <button data-kind="half">第二件半价</button>
+              <button data-kind="free">买二赠一</button>
+              <button data-kind="bundle">N 件 M 元</button>
+              <button data-kind="minus">满减</button>
+            </div>
+            <div class="settings">
+              <label id="group-field">每组件数<input id="group" inputmode="numeric" value="2"></label>
+              <label id="threshold-field">满多少元<input id="threshold" inputmode="decimal" value="30.00"></label>
+              <label id="value-field"><span id="value-label"></span><input id="value" inputmode="decimal"></label>
+            </div>
+            <div class="members">
+              <label><input type="checkbox" id="exclusive"> 仅限会员</label>
+              <label><input type="checkbox" id="member"> 顾客是会员</label>
+            </div>
+          </section>
+          <section class="sheet refund-only">
+            <div class="line"><h2>原单优惠</h2><button id="penny">试试同款分三次退</button></div>
+            <div class="settings">
+              <label>已减金额（元）<input id="minus" inputmode="decimal"></label>
+              <label>用券金额（元）<input id="coupon" inputmode="decimal"></label>
+            </div>
+            <p class="muted">先按原价分摊满减，再按余额分券。退货按原实付计算，不重新判断门槛，不返券。</p>
+          </section>
+          <p id="invalid" role="alert" hidden></p>
+          <section class="sheet refund-only" id="split">
+            <h2>每行分摊到多少？</h2>
+            <div id="breakdown"></div>
+            <p class="muted">按原单顺序对累计金额四舍五入，再减去前一行累计值。分次退同一行也按累计件数算，全部退完恰好等于实付。</p>
+          </section>
+        </div>
+        <section class="cart" id="result" aria-label="试算结果">
+          <div class="line">
+            <h2 id="result-title"></h2>
+            <button id="studio-java" aria-haspopup="dialog">复制 Java 示例</button>
+          </div>
+          <div id="totals" aria-live="polite"></div>
+          <div class="promo-only" id="reason"></div>
+          <div class="refund-only" id="returns">
+            <div class="line"><h3>本次退货</h3><button id="all">全选剩余</button></div>
+            <div id="choices"></div>
+            <button class="primary" id="confirm"></button>
+            <p class="tip muted" id="refund-tip"></p>
+            <div class="line"><h3>退款记录</h3><button id="undo">撤销上一笔</button></div>
+            <div id="history" aria-live="polite"></div>
+          </div>
+        </section>
+      </div>
+      <footer>本机试算，不发起收退款　<a href="https://github.com/toojol/shishu-saas-open/issues/new?template=rule-question.yml" target="_blank" rel="noopener">讨论规则 ↗</a></footer>
+    </main>
+    <template id="item-template">
+      <div class="fields">
+        <input class="name" maxlength="24" aria-label="商品名称">
+        <input class="price" inputmode="decimal" aria-label="单价（元）">
+        <input class="qty" inputmode="numeric" aria-label="件数">
+        <input class="eligible promo-only" type="checkbox" aria-label="参加活动">
+        <button class="remove" aria-label="移除商品">×</button>
+      </div>
+    </template>
+    <dialog id="sharing" aria-labelledby="sharing-title">
+      <button class="dismiss" aria-label="关闭算例分享" autofocus>×</button>
+      <h2 id="sharing-title">分享算例</h2>
+      <p class="muted" id="sharing-note"></p>
+      <textarea id="address" aria-label="算例链接或算例码" spellcheck="false"></textarea>
+      <div class="line">
+        <button id="import-case">打开粘贴的算例</button>
+        <button id="copy-link" class="primary">复制链接</button>
+      </div>
+      <p id="share-status" class="muted" role="status"></p>
+    </dialog>
+    <dialog id="receipt-dialog" aria-labelledby="receipt-title">
+      <button id="close" aria-label="关闭小票" autofocus>×</button>
+      <h2 id="receipt-title">市枢便利店</h2>
+      <p class="muted">模拟小票 · 未实际收款</p>
+      <div id="receipt"></div>
+      <div class="barcode" aria-hidden="true"></div>
+      <button class="primary" id="next">再开一单</button>
+      <button id="edit">返回比较优惠</button>
+    </dialog>
+    <dialog id="product" aria-labelledby="product-title">
+      <button class="dismiss" aria-label="关闭产品展示" autofocus>×</button>
+      <h2 id="product-title">市枢商业版</h2>
+      <p class="muted">真实产品界面，数据来自示例店。开源包不含这些应用。</p>
+      <div id="scenes" role="group" aria-label="选择产品界面"></div>
+      <a id="full-image" target="_blank" rel="noopener" title="在新标签页中查看原图">
+        <img id="scene" alt="">
+      </a>
+      <div class="line caption">
+        <span id="description" aria-live="polite"></span>
+        <a id="original-image" target="_blank" rel="noopener">原图 ↗</a>
+      </div>
+      <button id="inquire" class="primary" aria-haspopup="dialog">咨询源码授权与二次开发</button>
+    </dialog>
+    <dialog id="business" aria-labelledby="business-title">
+      <button class="dismiss" aria-label="关闭项目咨询" autofocus>×</button>
+      <h2 id="business-title">和市枢聊聊项目</h2>
+      <p>咨询商业版源码授权、二次开发或规则接入，请告诉我们你的业务场景、已有系统和希望上线的时间。</p>
+      <img width="176" height="176" src="media/feishu.png" alt="市枢飞书联系人二维码">
+      <a class="primary" id="feishu" href="https://www.feishu.cn/invitation/page/add_contact/?token=afchfa96-e928-4d09-952d-5e75c3a748cd&amp;unique_id=2RkYpoSFMnW8ycrzwgaIOQ==" target="_blank" rel="noreferrer">通过飞书联系 ↗</a>
+      <a class="secondary" href="media/feishu.png" download="市枢飞书.png">保存飞书二维码</a>
+      <p class="muted">只想讨论算法？<a href="https://github.com/toojol/shishu-saas-open/issues/new?template=rule-question.yml" target="_blank" rel="noopener">公开提交规则问题 ↗</a><br>请用虚构数据，不要提交真实订单和联系方式。</p>
+    </dialog>
+    <dialog id="java" aria-labelledby="java-title">
+      <button class="dismiss" aria-label="关闭 Java 示例" autofocus>×</button>
+      <h2 id="java-title">用 Java 复现本单</h2>
+      <p class="muted">引入 saas-promo 后，可在 Java 17 的 JShell 中执行。</p>
+      <textarea id="example" aria-label="本单 Java 代码" readonly wrap="off" spellcheck="false"></textarea>
+      <div class="line">
+        <a href="https://github.com/toojol/shishu-saas-open#java" target="_blank" rel="noopener">接入说明 ↗</a>
+        <button id="copy" class="primary">复制代码</button>
+      </div>
+      <p class="muted" id="copy-status" role="status"></p>
+    </dialog>
+  </body>
+</html>

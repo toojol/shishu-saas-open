@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 180" fill="none">
+  <defs>
+    <linearGradient id="can">
+      <stop stop-color="#74b692"/><stop offset=".13" stop-color="#afdcb3"/><stop offset=".34" stop-color="#edffdb"/>
+      <stop offset=".7" stop-color="#cbeebc"/><stop offset="1" stop-color="#71b193"/>
+    </linearGradient>
+    <linearGradient id="metal">
+      <stop stop-color="#758580"/><stop offset=".19" stop-color="#fafcf8"/><stop offset=".65" stop-color="#b7c9c7"/>
+      <stop offset=".86" stop-color="#eef7ef"/><stop offset="1" stop-color="#8ca29c"/>
+    </linearGradient>
+    <radialGradient id="shadow"><stop stop-color="#306953" stop-opacity=".28"/><stop offset="1" stop-color="#306953" stop-opacity="0"/></radialGradient>
+    <g id="slice">
+      <circle r="28" fill="#82b13b"/><circle r="24.8" fill="#fffeda"/><circle r="22.5" fill="#e6ec73"/>
+      <path d="M-19-11 19 11M-11 19 11-19M-21 6 21-6M-6-21 6 21" stroke="#ffffe4" stroke-width="2.6"/>
+      <circle r="3.3" fill="#fffce3"/>
+      <path d="m-14 1 4-1m21 7 3 2m-22 5 3-4m7-25 1 4" stroke="#fffecc" stroke-width="1.8" stroke-linecap="round"/>
+    </g>
+  </defs>
+  <ellipse cx="110" cy="162" rx="73" ry="11" fill="url(#shadow)"/>
+  <g transform="rotate(-10 108 90)">
+    <path d="M74 24h66l6 9v111l-6 10H74l-6-10V33Z" fill="url(#can)" stroke="#60967d" stroke-width=".8"/>
+    <rect x="73" y="20" width="68" height="6" rx="3" fill="url(#metal)" stroke="#8ba298"/>
+    <path d="M70 35h74M74 142h66" stroke="#fff" stroke-opacity=".6"/>
+    <path d="M68 99Q98 66 146 80v64l-6 10H74l-6-10Z" fill="#147560"/>
+    <path d="M69 116q35-29 76-17v43l-5 10H74l-5-9Z" fill="#0b5c50"/>
+    <text x="107" y="54" fill="#0a5749" font-family="Arial,sans-serif" font-weight="900" font-size="19" letter-spacing="-1" text-anchor="middle">YUZU</text>
+    <text x="107" y="65" font-family="Arial,sans-serif" font-size="6" font-weight="700" letter-spacing="1.6" text-anchor="middle" fill="#135144">SPARKLING</text>
+    <path d="M106 96q-5-25-28-20 6 21 28 20" fill="#4e995c"/>
+    <path d="M105 99q-2-30 27-29-3 23-27 29" fill="#0b694b"/>
+    <use href="#slice" transform="translate(108 108) scale(.9)"/>
+    <g stroke="#fff" stroke-width="1.4" opacity=".85"><circle cx="79" cy="104" r="3"/><circle cx="135" cy="119" r="2.8"/><circle cx="138" cy="88" r="4"/><circle cx="78" cy="130" r="2"/></g>
+    <text x="107" y="143" fill="#fff" font-family="Arial,sans-serif" font-size="7" text-anchor="middle" letter-spacing="1">330 mL</text>
+    <path d="M75 36v106" stroke="#fff" stroke-opacity=".24" stroke-width="5"/>
+    <rect x="73" y="152" width="68" height="5" rx="2.5" fill="url(#metal)" stroke="#85978e"/>
+  </g>
+  <use href="#slice" transform="translate(158 138) rotate(18) scale(.88)"/>
+</svg>

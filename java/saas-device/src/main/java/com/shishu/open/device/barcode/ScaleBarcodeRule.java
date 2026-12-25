@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 
 /**
  * 称重码版式：{前缀}{PLU 段}{中间段 payload}{校验位}。
- * 默认 13 位：前缀 "21" + PLU 5 位 + 重量 6 位 + 校验 1 位（每单位 0.001 kg）。
+ * 默认 13 位：前缀 "21" + PLU 5 位 + 重量 5 位 + 校验 1 位（每单位 0.001 kg）。
  */
 public record ScaleBarcodeRule(
         int length,

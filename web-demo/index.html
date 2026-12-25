@@ -39,7 +39,7 @@ cashCounted=118</textarea>
 
     <section class="card">
       <h2>3. 电子秤条码解析</h2>
-      <p class="hint">默认 13 位：前缀 21 + 5 位 PLU + 6 位重量（千克 × 0.001）+ 校验位。可试试把最后一位改掉。</p>
+      <p class="hint">默认 13 位：前缀 21 + 5 位 PLU + 5 位重量（每单位 0.001 千克）+ 1 位校验码。可试试把最后一位改掉。</p>
       <div class="row">
         <input id="scale-code" value="2100018012502" maxlength="13">
         <button id="scale-run">解析</button>

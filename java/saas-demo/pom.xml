@@ -9,11 +9,15 @@
         <version>0.1.0-SNAPSHOT</version>
     </parent>
     <artifactId>saas-demo</artifactId>
-    <description>本地演示服务：把联营、日结、秤协议的规则暴露为 HTTP 接口，供 web-demo 页面调用。仅用于演示，不是生产服务。</description>
+    <description>生成静态收银样例；为 web-demo 提供联营、日结、秤协议本地演示接口。</description>
     <dependencies>
         <dependency>
             <groupId>com.shishu.open</groupId>
             <artifactId>saas-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.shishu.open</groupId>
+            <artifactId>saas-promo</artifactId>
         </dependency>
         <dependency>
             <groupId>com.shishu.open</groupId>

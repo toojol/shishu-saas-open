@@ -1,84 +1,160 @@
-# 市枢 · 商超收银与进销存系统（开源部分）
+# 市枢零售实验室 · Shishu Retail Lab
 
-**能收款的软件很多。能把联营、称重、日结和进销存算在同一本账上的，不多。**
+[![Java 与离线浏览器测试](https://github.com/toojol/shishu-saas-open/actions/workflows/playground.yml/badge.svg?branch=main)](https://github.com/toojol/shishu-saas-open/actions/workflows/playground.yml)
+[![Java 17](https://img.shields.io/badge/Java-17-155bb3)](#java)
+[![MIT License](https://img.shields.io/badge/license-MIT-227456)](LICENSE)
 
-门里管店 · 落秤收银 · 看板看数，三端同一份数据。
+用一张可操作的小票理解促销和退款。改商品、换规则、分次退货，复制能在 Java 17 里运行的算例。仓库还提供联营扣点、日结对账和电子秤条码模块。
 
-[**打开体验店**](http://trial.tyinuo.com/login)　·　[咨询源码与定制](#体验与咨询)　·　[看规则代码](#开源部分规则与协议)
+**一罐 8 元的气泡水，一袋 6 元的苏打饼。第二件 1 元，先扫饼干能少付 2 元吗？**
 
----
+[下载源码 ZIP](https://github.com/toojol/shishu-saas-open/archive/refs/heads/main.zip) · [自定义促销](#promo) · [分次退款](#refund) · [Java 接入](#java) · [商业版界面](#product) · [项目咨询](#contact)
 
-## 店里真正难的，往往不是收款
+解压后双击 **`playground/index.html`**。不用账号、JDK 或数据库。点「换个顺序」，再加一罐饮料，看看优惠落到了哪件商品上。
 
-| 常见痛点 | 市枢怎么不同 |
-|----------|--------------|
-| 联营月底对账靠表格和计算器，改过扣点就说不清该按哪一版 | **扣点在结账时定格**：合同有默认，商品可例外；已售行不因事后改点而变；按合作方汇总净销售、店抽成、应付 |
-| 称重价改了，秤上还是旧价，柜台和价签各改各的 | **价格只改商品档**：改价后一键下传到店内秤，秤签扫进收银就是同一份价 |
-| 日结只有一个总数，对不上不知道差在微信、支付宝还是现金抽屉 | **按支付方式对账**：现金、微信、支付宝、储值分开比对销售额；现金再对实点长短款 |
-| 促销叠在一起，事后算不清这一步减了多少 | **固定顺序结算**：满减、券、满折满赠、整单优惠、积分依次生效，每一步金额可追溯 |
-| 效期靠人盯，整包进、拆零卖对不上批次 | **批次进主流程**：临期预警，出库先出临期，整包与拆零同一套库存 |
-| 录商品、录送货单占半天 | **拍照识别**：包装建档，送货单生成入库单，品名、数量、单价、效期一并填好 |
-| 人不在店，只知道大概卖了多少 | **手机看板**：当天实收、毛利、库存预警和待办随时看 |
-| 网一抖，扫码付不了就卡着 | **断网可收现金**：已缓存商品照常结账，联网后自动补传 |
+[![在收银台交换扫码顺序，切换第二件半价与 1 元，查看模拟小票](docs/assets/checkout.gif)](docs/assets/checkout.png)
 
-市枢不是把这些能力挂在插件里，而是写进收银与进销存的主流程。
+## 这张小票怎么算
 
-## 业务架构
+这里约定两款商品参加**同一个活动**，单价从高到低排列，每两件一组。第二件指组内的第二件，不是扫码枪读到的第二件。
 
-<img src="docs/assets/architecture.svg" alt="市枢业务架构：三端、云端业务模块、店内设备与外部服务" width="100%">
+- **8 + 6**：原价 14 元。第二件半价收 **11 元**；第二件 1 元收 **9 元**。调换扫码顺序，结果不变。
+- **8 + 6 + 8**：重新排成 8、8、6。两罐饮料配成一组，饼干落单。第二件 1 元收 **15 元**，不是 17 元。
 
-三端进同一本账；落秤在店内局域网写入电子秤并打出小票。
+这只是其中一种促销约定。若商家要求同款才能凑单，或按扫码次序配对，需要另设规则。
 
-## 和常见方案比
+收银体验的两款商品各选 0–3 件，三种活动共 **48 组**。[Java 生成器](java/saas-demo/src/main/java/com/shishu/open/demo/PlaygroundCases.java) 预先算好[金额（分）](playground/cases.js)，[回归测试](java/saas-demo/src/test/java/com/shishu/open/demo/PlaygroundCasesTest.java) 核对逆序加购和文件是否过期。以下两个实验支持自行输入，浏览器即时试算，不发起真实收退款。
 
-| | 擅长 | 常见缺口 |
-|--|------|----------|
-| 买机器送的收银软件 | 装上就能收 | 联营、效期、日结毛利、手机看板弱；秤价和档案容易脱节 |
-| 买断式单机收银 | 一次付费、少依赖云 | 多人协作、跨端同步、手机看账、升级要自己扛 |
-| 通用进销存 / 连锁 SaaS | 档案全、连锁成熟 | 联营扣点快照、称重下传、拆零效期常要另定制 |
-| **市枢** | 联营、称重、效期、日结与收银同账 | — |
+<a id="promo"></a>
 
-比的不是功能清单谁更长，而是月底对账、改价下秤、日结查差，是不是还要再开一张表。
+## 换成自己的商品，能不能凑单？
 
----
+点「自定义促销」，修改名称、单价、件数，勾选参加活动的商品。第 N 件固定价、第二件半价可跨款配对；买二赠一、N 件 M 元则要求同款同价。满减仅看参加活动的商品金额。还可以勾选「仅限会员」，对比不同顾客的应收。
 
-## 体验与咨询
+<details>
+<summary>看自定义促销界面和算例</summary>
 
-**想先看完整产品？** [打开体验店](http://trial.tyinuo.com/login)。账号扫下面名片，备注「体验」。
+3 罐 8 元的气泡水、1 袋 6 元的饼干参加第二件 1 元，12.80 元的杯子不参加。两组分别省 7 元、5 元，最终收 **30.80 元**。
 
-**想谈源码授权、二次开发或私有化？** 同一张名片，备注「源码 / 二开」，写上所在行业和门店数量。
+![编辑商品、指定活动范围，逐项核对优惠](docs/assets/promo.png)
+</details>
 
-<img src="docs/assets/feishu-card.jpg" width="220" alt="市枢飞书名片">
+<a id="refund"></a>
 
----
+## 实付 29 元，分三次退，每次都退 9.67 元吗？
 
-## 开源部分：规则与协议
+那会多退一分钱。点「退款分摊」→「试试同款分三次退」，每次选 1 件，依次退款 **9.67、9.66、9.67 元**。每次按累计应退减去已退计算，避免逐次独立舍入。
 
-联营结算、促销叠算、日结对账、秤协议的计算规则在本仓库开源。纯 Java，无框架依赖，可直接读、直接跑。完整产品见体验店。
+默认示例更复杂：三件合计 100 元，满减 10 元，用券 5 元。先看每行分摊，再任意选一件退掉，剩余商品不重新计价。[分摊规则与边界](docs/playground.md#allocation) · [Java 实现](java/saas-promo/src/main/java/com/shishu/open/promo/RefundPlan.java) · [测试](java/saas-promo/src/test/java/com/shishu/open/promo/RefundPlanTest.java)
 
-| 模块 | 内容 | 说明 |
-|------|------|------|
-| `saas-consign` | 联营扣点解析、按合作方结算店抽成与应付 | [联营规则](docs/consign.md) |
-| `saas-promo` | 买赠、N 件 M 元、第二件折、第 N 件固定价、满减 | — |
-| `saas-finance` | 应付到期与核销、毛利率、日结支付对账与现金长短款 | [应付与对账](docs/finance-payable.md) |
-| `saas-device` | 条码秤 PLU 编帧、TCP 下发示例、称重条码解析 | [秤协议](docs/scale-plu.md) |
-| `saas-core` | 金额约定与基础常量 | — |
-| `saas-demo` + `web-demo` | 本地演示：浏览器里演算上面的规则 | 见下 |
+![原单实付 85 元，第一笔已退 28.33 元，剩余可退 56.67 元](docs/assets/refund.png)
 
-### 在浏览器里试一试
+**把有争议的算例发给同事**：点「分享算例」，线上复制链接，离线复制算例码。对方可在同一入口粘贴复现。商品名、金额和已确认的退款记录可见，请只用虚构数据。
 
-环境：JDK 17+，Maven 3.9+。
+<a id="java"></a>
 
-```bash
-cd java
-mvn -q package -DskipTests
-java -cp "saas-demo/target/classes;saas-core/target/classes;saas-consign/target/classes;saas-finance/target/classes;saas-device/target/classes" com.shishu.open.demo.DemoServer 8090 ../web-demo
+## 用 Java 复现这张小票
+
+在实验室点「本单 Java 示例」可以复制当前购物车的代码。接入自己的项目时，先导入这两个类，再在方法里调用：
+
+```java
+import com.shishu.open.promo.RetailPricing;
+import com.shishu.open.promo.RetailPricing.Promotion;
 ```
 
-Linux / macOS 把类路径里的 `;` 换成 `:`。打开 `http://127.0.0.1:8090/`，可试联营对账、日结对账、秤条码解析和 PLU 下发帧。
+```java
+var result = RetailPricing.cart()
+    .add("青柚气泡水", "8.00", 1)
+    .add("海盐苏打饼", "6.00", 1)
+    .promotion(Promotion.everySecondFor("1.00"))
+    .calculate();
 
-运行全部单元测试：`cd java && mvn test`
+result.subtotal(); // 14.00
+result.discount(); //  5.00
+result.payable();  //  9.00
+```
 
-## 许可
+换成 `Promotion.everySecondHalfOff()` 即第二件半价；省略 `promotion` 则按原价计算。[简化接口](java/saas-promo/src/main/java/com/shishu/open/promo/RetailPricing.java) 面向同一活动池的按件商品，金额以元传入，最多两位小数，每单至多 10,000 件。只试算一个活动，不叠加。[示例与边界测试](java/saas-promo/src/test/java/com/shishu/open/promo/RetailPricingTest.java)
 
-开源部分采用 MIT 许可，见 [LICENSE](LICENSE)。
+退款使用同一模块。每个参数对应原单一行的本次退货件数，未退的行填 `0`：
+
+```java
+import com.shishu.open.promo.RefundPlan;
+import java.util.List;
+```
+
+```java
+var plan = new RefundPlan(List.of(new RefundPlan.Item("10.00", 3)), "1.00", "0.00");
+plan.refund(1);   // 9.67
+plan.refund(1);   // 9.66
+plan.remaining(); // 9.67
+```
+
+<details>
+<summary>安装到本地 Maven 仓库（Java 17，无需 Spring 或数据库）</summary>
+
+在仓库根目录执行 `mvn -f java/pom.xml -pl saas-promo -am install`。这是本地快照版本，无需从 Maven Central 搜索市枢。然后在你的项目的 `pom.xml` 的 `dependencies` 中添加：
+
+```xml
+<dependency>
+    <groupId>com.shishu.open</groupId>
+    <artifactId>saas-promo</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+</dependency>
+```
+
+只想粘贴运行算例？见 [JShell 启动命令](docs/playground.md#jshell)。
+</details>
+
+## 更多零售规则
+
+- **促销**：[买赠、N 件 M 元、跨商品第 N 件折扣](java/saas-promo/src/test/java/com/shishu/open/promo/DealMathTest.java)；[满减门槛、排除品类与会员限制](java/saas-promo/src/test/java/com/shishu/open/promo/OfferMathTest.java)。
+- **联营**：月中调扣点，整月是否重算？[按销售行的扣点结算](docs/consign.md) · [测试](java/saas-consign/src/test/java/com/shishu/open/consign/ConsignSettlementTest.java)。
+- **财务**：销售与收款相符，现金抽屉却少了 2 元。[日结与应付](docs/finance-payable.md) · [测试](java/saas-finance/src/test/java/com/shishu/open/finance/DayCloseReconcileTest.java)。
+- **条码秤**：`2100018012502` 如何读出 PLU 18、重量 1.250 千克？[称重码解析与大华 TM 编帧](docs/scale-plu.md) · [测试](java/saas-device/src/test/java/com/shishu/open/device/barcode/ScaleBarcodeDecoderTest.java)。
+- **金额**：[舍入与行金额约定](java/saas-core/src/main/java/com/shishu/open/core/Money.java)。
+
+在仓库根目录使用 JDK 17 和 Maven 3.9+ 运行所有模块：
+
+```sh
+mvn -f java/pom.xml verify
+```
+
+另有 `web-demo/` 本地 Java 服务，可输入自己的联营、日结和秤协议参数。见[本地启动、重新生成算例与网页验证](docs/playground.md)。
+
+<a id="product"></a>
+
+## 从收银台到经营后台 · 市枢商业版
+
+以下是**商业版真实界面，使用虚构的示例店数据**，不是开源样例的运行效果。这里换一笔订单：四件商品合计 18.71 元，整单优惠 1.71 元。可以对照[落秤收银台](playground/media/approved.webp)和[会员电子小票](playground/media/ticket.webp)逐项核对。
+
+![落秤应收 17 元，会员小票显示同一单实付 17 元](docs/assets/commercial.png)
+
+店员在[口袋](playground/media/today.webp)看缺货预警、做盘点，店长在[门里](playground/media/admin.webp)查看当天实收和待办。
+
+<a href="playground/media/admin.webp"><img src="playground/media/admin.webp" width="79%" alt="门里经营工作台"></a>
+<a href="playground/media/today.webp"><img src="playground/media/today.webp" width="16%" alt="口袋手机作业"></a>
+
+<details>
+<summary>查看联营对账与毛利分析</summary>
+
+按联营商核对销售额、扣点与结算金额：
+
+![门里 · 联营对账](playground/media/consign.webp)
+
+对照销售与成本趋势，查看毛利额和毛利率：
+
+![门里 · 毛利分析](playground/media/margin.webp)
+</details>
+
+<a id="contact"></a>
+
+## 许可与合作
+
+本仓库代码与文档按 [MIT](LICENSE) 开源，可按许可条款商用。截图仅展示产品，不包含商业版应用及其源码，也不授予商业产品授权。
+
+**有一笔算不清的订单？** [公开讨论规则](https://github.com/toojol/shishu-saas-open/issues/new?template=rule-question.yml) · [报告程序错误](https://github.com/toojol/shishu-saas-open/issues/new?template=bug.yml)。请用虚构数据，不要上传真实订单、客户资料或支付信息。
+
+**商业版源码授权、二次开发或项目接入**：[直接通过飞书联系市枢](https://www.feishu.cn/invitation/page/add_contact/?token=afchfa96-e928-4d09-952d-5e75c3a748cd&unique_id=2RkYpoSFMnW8ycrzwgaIOQ==)，请说明业务场景、已有系统和希望上线的时间。已有体验账号可[进入门里体验店](http://trial.tyinuo.com/login)。
+
+<img src="docs/assets/feishu-card.jpg" width="190" alt="市枢飞书名片">

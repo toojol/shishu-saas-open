@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 180" fill="none">
+  <defs>
+    <linearGradient id="bag">
+      <stop stop-color="#edaa33"/><stop offset=".18" stop-color="#ffda73"/><stop offset=".4" stop-color="#ffedaa"/>
+      <stop offset=".82" stop-color="#ffd268"/><stop offset="1" stop-color="#f1ac36"/>
+    </linearGradient>
+    <radialGradient id="bread"><stop stop-color="#ffecac"/><stop offset=".75" stop-color="#ffdd81"/><stop offset="1" stop-color="#eba644"/></radialGradient>
+    <radialGradient id="shadow"><stop stop-color="#854723" stop-opacity=".3"/><stop offset="1" stop-color="#854723" stop-opacity="0"/></radialGradient>
+    <pattern id="stripe" width="4" height="9" patternUnits="userSpaceOnUse"><path d="M1 0v9" stroke="#ffeda0"/></pattern>
+    <g id="cracker">
+      <rect x="-24" y="-22" width="48" height="48" rx="7" fill="#b06a2c"/>
+      <rect x="-24" y="-24" width="48" height="48" rx="7" fill="url(#bread)" stroke="#cd8336" stroke-width="1.4"/>
+      <rect x="-21" y="-21" width="42" height="42" rx="6" stroke="#fff1b0" stroke-width="2" stroke-dasharray="2 2"/>
+      <path stroke="#b97734" stroke-linecap="round" stroke-width="3" d="M-13-13h.2M0-13h.2M13-13h.2M-13 0h.2M0 0h.2M13 0h.2M-13 13h.2M0 13h.2M13 13h.2"/>
+      <path stroke="#fff" stroke-linecap="round" stroke-width="2" d="m-7-7 1-1m12 1h1M-8 7l1 1m13 0h1"/>
+    </g>
+  </defs>
+  <ellipse cx="111" cy="162" rx="80" ry="11" fill="url(#shadow)"/>
+  <g transform="rotate(9 112 90)">
+    <path d="M57 21h110l-4 17q8 49-1 100l5 17H57l5-17q-10-54-1-100Z" fill="url(#bag)" stroke="#cf8d31"/>
+    <path d="M58 22h108l-2 9H60Zm1 124h106l1 8H58Z" fill="url(#stripe)"/>
+    <path d="M60 32h104M60 145h104" stroke="#dd9b31"/>
+    <path d="M62 38q18 8 50 7t50-7l-5 12q-48 10-91 0Z" fill="#fff3c5"/>
+    <path d="M57 62q50-19 109 0l1 37q-50-17-110 0Z" fill="#1f518b"/>
+    <path d="M59 65q51-18 106 0M59 94q54-16 106 0" stroke="#91b8dd" stroke-width="1.8"/>
+    <text x="112" y="77" fill="white" font-family="Georgia,serif" font-weight="bold" font-size="20" letter-spacing="1" text-anchor="middle">SODA</text>
+    <text x="112" y="107" fill="#795027" font-family="Arial,sans-serif" font-size="7" font-weight="700" letter-spacing="2" text-anchor="middle">SEA SALT</text>
+    <use href="#cracker" transform="translate(112 128) rotate(-23) scale(.61)"/>
+    <path d="M64 41q-6 44 3 94" stroke="#fff" stroke-opacity=".22" stroke-width="6"/>
+  </g>
+  <use href="#cracker" transform="translate(157 133) rotate(16) scale(.97)"/>
+  <use href="#cracker" transform="translate(143 140) rotate(-11) scale(.99)"/>
+</svg>
